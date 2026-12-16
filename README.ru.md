@@ -316,3 +316,6 @@ tests/         — интеграционные тесты (handshake, relay, co
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
+
+Перед сборкой DEB/RPM выполните `python3 scripts/notices.py`.
+См. [проверку лицензий и синхронизации](docs/audit/2026-12-16-maintenance.md).
