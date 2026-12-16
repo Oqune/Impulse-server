@@ -236,8 +236,7 @@ Prebuilt binaries for every CI target are attached to each GitHub Release;
 `.deb`/`.rpm` packages are built for **Linux x86-64 and ARM64 only**. Artifacts
 follow `ImpulseServer-<version>-<os>-<arch>.<ext>`, e.g.
 `ImpulseServer-2.7.2-linux-amd64.tar.gz` or
-`ImpulseServer-2.7.2-windows-arm64.zip`. The archives contain the binary and
-`LICENSE` only — config is created on first run or via `--init`.
+`ImpulseServer-2.7.2-windows-arm64.zip`. Archives include the binary, project license and third-party notices — config is created on first run or via `--init`.
 
 **Android client** (separate repo, `Oqune/Impulse-client`): release APKs are
 built locally and uploaded to GitHub Releases per ABI (arm64-v8a, armeabi-v7a,
@@ -317,3 +316,5 @@ tests/         — integration tests (handshake, relay, config, storage)
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Before DEB/RPM packaging run `python3 scripts/notices.py`. See the [distribution review](docs/audit/2026-12-16-maintenance.md).

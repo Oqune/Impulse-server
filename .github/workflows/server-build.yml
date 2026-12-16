@@ -102,7 +102,10 @@ jobs:
             ${{ runner.os }}-cargo-${{ matrix.target }}-
 
       - name: Build release
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --locked --release --target ${{ matrix.target }}
+
+      - name: Collect third-party notices
+        run: python scripts/notices.py
 
       - name: Package (Linux tar.gz)
         if: matrix.family == 'linux'
@@ -111,7 +114,7 @@ jobs:
           set -e
           mkdir -p pkg/ImpulseServer-${{ matrix.arch }}
           cp target/${{ matrix.target }}/release/impulse-server pkg/ImpulseServer-${{ matrix.arch }}/impulse-server
-          cp LICENSE pkg/ImpulseServer-${{ matrix.arch }}/
+          cp LICENSE target/THIRD-PARTY-NOTICES.txt pkg/ImpulseServer-${{ matrix.arch }}/
           cp README.md README.ru.md logo.png pkg/ImpulseServer-${{ matrix.arch }}/
           cp -r assets pkg/ImpulseServer-${{ matrix.arch }}/
           cp packaging/impulse-server.desktop pkg/ImpulseServer-${{ matrix.arch }}/
@@ -124,7 +127,7 @@ jobs:
           $dir = "pkg/ImpulseServer-${{ matrix.arch }}"
           New-Item -ItemType Directory -Force $dir | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/impulse-server.exe" "$dir/impulse-server.exe"
-          Copy-Item "LICENSE" "$dir/"
+          Copy-Item "LICENSE","target/THIRD-PARTY-NOTICES.txt" "$dir/"
           Copy-Item "README.md", "README.ru.md", "logo.png" "$dir/"
           Copy-Item "assets" "$dir/assets" -Recurse
           Compress-Archive -Path "$dir" -DestinationPath "ImpulseServer-$env:VERSION-windows-${{ matrix.arch }}.zip"
@@ -165,6 +168,9 @@ jobs:
         run: |
           cargo install cargo-deb --locked
           cargo install cargo-generate-rpm --locked
+
+      - name: Collect third-party notices
+        run: python scripts/notices.py
 
       - name: Build deb (amd64)
         run: cargo deb --target x86_64-unknown-linux-gnu

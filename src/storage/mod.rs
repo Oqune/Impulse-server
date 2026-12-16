@@ -44,7 +44,6 @@ fn lock_order(mutex: &std::sync::Mutex<VecDeque<u64>>) -> std::sync::MutexGuard<
 }
 
 /// In-memory message log with TTL eviction and sequence-id ordering.
-#[derive(Default)]
 pub struct MessageStore {
     inner: DashMap<u64, StoredMessage>,
     next_id: AtomicU64,
@@ -52,6 +51,13 @@ pub struct MessageStore {
     order: std::sync::Mutex<VecDeque<u64>>,
     /// Sum of retained payload sizes. Mutations happen while `order` is locked.
     retained_bytes: std::sync::atomic::AtomicUsize,
+}
+
+impl Default for MessageStore {
+    fn default() -> Self {
+        // Sync reserves zero as the initial cursor.
+        Self::new()
+    }
 }
 
 impl MessageStore {
@@ -217,6 +223,20 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_millis() as u64
+    }
+
+    #[test]
+    fn zero_cursor_includes_first_message_for_both_constructors() {
+        for store in [MessageStore::default(), MessageStore::new()] {
+            assert_eq!(store.latest_id(), 0);
+            let first = store.push(vec![42]);
+            assert_eq!(first.id, 1);
+            assert_eq!(store.since(0, 1)[0].id, first.id);
+            let page = store.since_bounded(0, store.latest_id(), 1, 26);
+            assert_eq!(page.len(), 1);
+            assert_eq!(page[0].payload, vec![42]);
+            assert!(store.since(first.id, 1).is_empty());
+        }
     }
 
     #[test]
